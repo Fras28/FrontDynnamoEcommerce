@@ -31,6 +31,7 @@ import AuthRequiredModal from '../Auth/AuthRequiredModal';
 import { useSizes, useColors } from '../../hooks/Usesizesandcolors';
 import { SEO } from '../SEO';
 import { optimizeImage } from '@/utils/image';
+import { getAvailableStock } from '@/utils/stock';
 import { ProductDetailSkeleton } from '../comon/Skeletons';
 
 const ProductDetail = () => {
@@ -114,8 +115,10 @@ const ProductDetail = () => {
     );
   }
 
-  const isOutOfStock = product.stock === 0;
-  const isLowStock = product.stock > 0 && product.stock <= 5;
+  // Con talles/colores el stock está en las variantes (product.stock queda en 0)
+  const totalStock = getAvailableStock(product);
+  const isOutOfStock = totalStock === 0;
+  const isLowStock = totalStock > 0 && totalStock <= 5;
 
   const images =
     product.images && product.images.length > 0
@@ -417,7 +420,7 @@ const ProductDetail = () => {
             {/* Botón principal */}
             <button
               onClick={handleAddToCart}
-              disabled={isOutOfStock || (product.hasVariants && !selectedVariant)}
+              disabled={isOutOfStock || (product.hasVariants && (!selectedVariant || selectedVariant.stock === 0))}
               className="w-full bg-indigo-600 text-white py-4 sm:py-5 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 sm:gap-3 hover:bg-indigo-500 transition-all disabled:bg-slate-800 disabled:text-slate-500 group"
             >
               {isOutOfStock ? (
@@ -429,6 +432,11 @@ const ProductDetail = () => {
                 <>
                   <AlertCircle size={18} />
                   SELECCIONÁ TALLE Y COLOR
+                </>
+              ) : selectedVariant && selectedVariant.stock === 0 ? (
+                <>
+                  <Package size={18} />
+                  SIN STOCK EN ESTA COMBINACIÓN
                 </>
               ) : (
                 <>

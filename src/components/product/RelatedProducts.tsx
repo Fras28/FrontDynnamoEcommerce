@@ -8,6 +8,7 @@ import { notifications } from '@mantine/notifications';
 import { useRef } from 'react';
 import { generateProductUrl } from '../../utils/urlUtils';
 import { optimizeImage } from '@/utils/image';
+import { getAvailableStock, getQuantityInCart } from '@/utils/stock';
 
 interface RelatedProductsProps {
   currentProductId: number;
@@ -33,6 +34,12 @@ const RelatedProducts = ({ currentProductId, categoryId, categoryName }: Related
   });
 
   const handleAddToCart = (product: Product) => {
+    // Con talles/colores hay que elegir la variante en la ficha del producto
+    if (product.hasVariants) {
+      navigate(generateProductUrl(product.id, product.name));
+      return;
+    }
+
     if (product.stock === 0) {
       notifications.show({
         title: 'Producto agotado',
@@ -136,9 +143,10 @@ const RelatedProducts = ({ currentProductId, categoryId, categoryName }: Related
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {relatedProducts.map((product) => {
-            const isOutOfStock = product.stock === 0;
-            const itemInCart = cart.find(item => item.id === product.id);
-            const remainingStock = product.stock - (itemInCart?.quantity || 0);
+            const isOutOfStock = getAvailableStock(product) === 0;
+            const remainingStock = product.hasVariants
+              ? Infinity // se valida por variante en la ficha
+              : product.stock - getQuantityInCart(cart, product.id);
             const primaryImage = product.images?.[0]?.url || 'https://placehold.co/400x400/1e293b/4f46e5?text=Sin+Imagen';
 
             return (

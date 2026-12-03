@@ -14,6 +14,7 @@ import UserFavorites from './UserFavorites';
 import { useAuthStore } from '../../store/authStore';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
 import { CatalogSkeleton } from '../comon/Skeletons';
+import { getAvailableStock, getQuantityInCart } from '@/utils/stock';
 
 // ==========================================
 // 🚀 OPTIMIZACIÓN SEO 2025 - DEBOUNCE NATIVO
@@ -145,6 +146,12 @@ const UserView = () => {
       return;
     }
   
+    // Con talles/colores hay que elegir la variante en la ficha del producto
+    if (product.hasVariants) {
+      navigate(generateProductUrl(product.id, product.name));
+      return;
+    }
+
     if (product.stock === 0) {
       notifications.show({
         title: 'Producto agotado',
@@ -343,10 +350,12 @@ const UserView = () => {
               aria-label="Catálogo de productos"
             >
               {filteredProducts.map((product, index) => {
-                const isOutOfStock = product.stock === 0;
-                const isLowStock = product.stock > 0 && product.stock <= 5;
-                const itemInCart = cart.find(item => item.id === product.id);
-                const remainingStock = product.stock - (itemInCart?.quantity || 0);
+                const stock = getAvailableStock(product);
+                const isOutOfStock = stock === 0;
+                const isLowStock = stock > 0 && stock <= 5;
+                const quantityInCart = getQuantityInCart(cart, product.id);
+                const itemInCart = quantityInCart > 0 ? { quantity: quantityInCart } : undefined;
+                const remainingStock = stock - quantityInCart;
 
                 const primaryImage = product.images && product.images.length > 0
                   ? product.images[0].url
@@ -398,7 +407,7 @@ const UserView = () => {
                           </span>
                         ) : isLowStock ? (
                           <span className="bg-amber-950/90 backdrop-blur-md text-amber-400 text-[10px] font-black px-3 py-1.5 rounded-full border border-amber-500/30 flex items-center gap-1">
-                            <AlertCircle size={10} aria-hidden="true" /> ¡ÚLTIMAS {product.stock}!
+                            <AlertCircle size={10} aria-hidden="true" /> ¡ÚLTIMAS {stock}!
                           </span>
                         ) : (
                           <span className="bg-emerald-950/90 backdrop-blur-md text-emerald-400 text-[10px] font-black px-3 py-1.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
@@ -466,11 +475,11 @@ const UserView = () => {
                       <div className="pt-4 flex gap-2">
                         <button
                           onClick={(e) => handleAddToCart(e, product)}
-                          disabled={isOutOfStock || remainingStock === 0}
+                          disabled={isOutOfStock || (!product.hasVariants && remainingStock === 0)}
                           className={`flex-1 py-3.5 rounded-2xl font-black text-[10px] tracking-widest transition-all flex items-center justify-center gap-2 active:scale-95 shadow-lg ${
                             isOutOfStock
                               ? 'bg-slate-800 text-slate-600 cursor-not-allowed'
-                              : remainingStock === 0
+                              : !product.hasVariants && remainingStock === 0
                               ? 'bg-amber-600/20 text-amber-400 border border-amber-600/30 cursor-not-allowed'
                               : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/20'
                           }`}
@@ -479,6 +488,10 @@ const UserView = () => {
                           {isOutOfStock ? (
                             <>
                               <AlertCircle size={16} aria-hidden="true" /> AGOTADO
+                            </>
+                          ) : product.hasVariants ? (
+                            <>
+                              <Plus size={16} aria-hidden="true" /> ELEGIR TALLE
                             </>
                           ) : remainingStock === 0 ? (
                             <>
