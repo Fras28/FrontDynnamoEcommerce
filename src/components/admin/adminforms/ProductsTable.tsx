@@ -13,6 +13,7 @@ import {
 import { modals } from '@mantine/modals';
 import { useDeleteProduct, useRestoreProduct } from '@/hooks/useProducts';
 import { Product } from '@/types';
+import { optimizeImage } from '@/utils/image';
 
 interface ProductsTableProps {
   products: Product[];
@@ -73,7 +74,7 @@ const ProductsTable = ({ products, onEdit, showInactive = false }: ProductsTable
             <div className={`relative w-14 h-14 rounded-xl bg-slate-800 border-2 border-slate-700 overflow-hidden flex items-center justify-center group ${showInactive ? 'grayscale opacity-50' : ''}`}>
               {primaryImage ? (
                 <img 
-                  src={primaryImage} 
+                  src={optimizeImage(primaryImage, 64)} loading="lazy" decoding="async" 
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform" 
                   onError={(e) => (e.currentTarget.src = fallback)}
                   alt={product.name}

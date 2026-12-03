@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { STORE, siteUrl } from '@/config/store';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFavorites } from '@/hooks/useFavorites';
 import {
   ShoppingCart,
   Heart,
@@ -29,6 +30,8 @@ import { useAuthStore } from '../../store/authStore';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
 import { useSizes, useColors } from '../../hooks/Usesizesandcolors';
 import { SEO } from '../SEO';
+import { optimizeImage } from '@/utils/image';
+import { ProductDetailSkeleton } from '../comon/Skeletons';
 
 const ProductDetail = () => {
   const { slugWithId } = useParams<{ slugWithId: string }>();
@@ -40,31 +43,17 @@ const ProductDetail = () => {
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [isToggling, setIsToggling] = useState(false);
   const { data: sizes } = useSizes();
   const { data: colors } = useColors();
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [selectedColor, setSelectedColor] = useState<number | null>(null);
 
   const productId = slugWithId ? extractProductId(slugWithId) : null;
+  const queryClient = useQueryClient();
 
-  // Cargar estado de favorito solo si el usuario está autenticado
-  useEffect(() => {
-    if (!user || !productId) {
-      setIsFavorite(false);
-      return;
-    }
-    const checkFavorite = async () => {
-      try {
-        const { data } = await api.get('/favorites');
-        setIsFavorite(data.some((fav: any) => fav.productId === productId));
-      } catch {
-        setIsFavorite(false);
-      }
-    };
-    checkFavorite();
-  }, [user, productId]);
+  // Favoritos compartidos con el resto de la app (una sola consulta, toggle optimista)
+  const { isFavorite: checkIsFavorite, toggleFavorite, isToggling } = useFavorites();
+  const isFavorite = !!user && !!productId && checkIsFavorite(productId);
 
   // Scroll al inicio al cambiar de producto
   useEffect(() => {
@@ -78,6 +67,9 @@ const ProductDetail = () => {
       return data;
     },
     enabled: !!productId,
+    // Muestra al instante los datos que ya vinieron en el catálogo; las variantes llegan después
+    placeholderData: () =>
+      queryClient.getQueryData<Product[]>(['products'])?.find((p) => p.id === productId),
   });
 
   const handleToggleFavorite = async () => {
@@ -86,21 +78,8 @@ const ProductDetail = () => {
       setShowAuthModal(true);
       return;
     }
-    if (!productId || isToggling) return;
-    setIsToggling(true);
-    try {
-      const { data } = await api.post('/favorites/toggle', { productId });
-      setIsFavorite(data.action === 'added');
-      notifications.show({
-        title: data.action === 'added' ? '¡Me encanta!' : 'Favorito eliminado',
-        message: data.message,
-        color: data.action === 'added' ? 'pink' : 'gray',
-      });
-    } catch {
-      notifications.show({ title: 'Error', message: 'No se pudo actualizar favoritos', color: 'red' });
-    } finally {
-      setIsToggling(false);
-    }
+    if (!productId) return;
+    toggleFavorite(productId);
   };
 
   if (!productId) {
@@ -118,12 +97,7 @@ const ProductDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="relative w-20 h-20">
-          <div className="absolute inset-0 border-4 border-indigo-500/20 rounded-full" />
-          <div className="absolute inset-0 border-4 border-t-indigo-500 rounded-full animate-spin" />
-        </div>
-      </div>
+      <ProductDetailSkeleton />
     );
   }
 
@@ -230,7 +204,7 @@ const ProductDetail = () => {
         <div className="space-y-3 sm:space-y-4 w-full">
           <div className="relative aspect-square rounded-2xl sm:rounded-[2.5rem] overflow-hidden bg-slate-900 border border-slate-800 group w-full">
             <img
-              src={images[selectedImage]}
+              src={optimizeImage(images[selectedImage], 700)}
               alt={`${product.name} - Imagen ${selectedImage + 1}`}
               className="w-full h-full object-cover"
               fetchPriority="high"  // ← Prioriza carga
@@ -290,7 +264,7 @@ const ProductDetail = () => {
                       : 'border-slate-800 opacity-50 hover:opacity-100 hover:border-slate-600'
                     }`}
                 >
-                  <img src={url} alt={`Miniatura ${idx + 1}`} className="w-full h-full object-cover" />
+                  <img src={optimizeImage(url, 96)} loading="lazy" decoding="async" alt={`Miniatura ${idx + 1}`} className="w-full h-full object-cover" />
                   <div className="absolute top-1 right-1 bg-slate-900/70 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full">
                     {idx + 1}
                   </div>

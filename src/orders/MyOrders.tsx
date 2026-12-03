@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 
-import { Loader2, Package, Calendar, CreditCard, ChevronRight, ShoppingBag, Clock, CheckCircle2, Truck, XCircle } from 'lucide-react';
+import { Package, Calendar, CreditCard, ChevronRight, ShoppingBag, Clock, CheckCircle2, Truck, XCircle } from 'lucide-react';
 import { useMyOrders } from '@/hooks/useOrders';
+import { optimizeImage } from '@/utils/image';
+import { OrdersListSkeleton } from '../components/comon/Skeletons';
 
 const MyOrders = () => {
   const navigate = useNavigate();
@@ -53,15 +55,7 @@ const MyOrders = () => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20">
-        <div className="relative">
-          <Loader2 className="animate-spin text-indigo-500 relative z-10" size={40} />
-          <div className="absolute inset-0 bg-indigo-500/20 blur-xl rounded-full"></div>
-        </div>
-        <p className="text-slate-500 font-black uppercase italic tracking-widest mt-6 animate-pulse text-xs">
-          Cargando pedidos...
-        </p>
-      </div>
+      <OrdersListSkeleton />
     );
   }
 
@@ -155,7 +149,7 @@ const MyOrders = () => {
                   <div key={item.id} className="flex items-center gap-3">
                     {item.product?.images && item.product.images.length > 0 ? (
                       <img
-                        src={item.product.images[0].url}
+                        src={optimizeImage(item.product.images[0].url, 48)} loading="lazy" decoding="async"
                         alt={item.product.name}
                         className="w-12 h-12 object-cover rounded-lg border border-slate-700"
                       />

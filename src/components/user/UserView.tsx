@@ -13,6 +13,7 @@ import { generateProductUrl, generateSlug } from '../../utils/urlUtils';
 import UserFavorites from './UserFavorites';
 import { useAuthStore } from '../../store/authStore';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
+import { CatalogSkeleton } from '../comon/Skeletons';
 
 // ==========================================
 // 🚀 OPTIMIZACIÓN SEO 2025 - DEBOUNCE NATIVO
@@ -205,10 +206,7 @@ const UserView = () => {
   
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="animate-spin text-indigo-500 mb-4" size={40} />
-        <p className="text-slate-400 font-medium tracking-tight">Cargando experiencia...</p>
-      </div>
+      <CatalogSkeleton />
     );
   }
 
@@ -356,8 +354,8 @@ const UserView = () => {
                 
                 const additionalImagesCount = product.images ? product.images.length - 1 : 0;
                 
-                // ⚡ SEO: Primeros 6 productos sin lazy loading (above the fold)
-                const isPriority = index < 6;
+                // ⚡ Primera fila sin lazy loading (above the fold)
+                const isPriority = index < 3;
 
                 return (
                   <article

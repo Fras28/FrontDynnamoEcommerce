@@ -7,6 +7,7 @@ import { useCartStore } from '../../store/cartStore';
 import { notifications } from '@mantine/notifications';
 import { useRef } from 'react';
 import { generateProductUrl } from '../../utils/urlUtils';
+import { optimizeImage } from '@/utils/image';
 
 interface RelatedProductsProps {
   currentProductId: number;
@@ -150,7 +151,7 @@ const RelatedProducts = ({ currentProductId, categoryId, categoryName }: Related
                   className="relative w-[94px] sm:w-[104px] h-full flex-shrink-0 overflow-hidden rounded-lg sm:rounded-xl bg-slate-950 border border-slate-800/50 cursor-pointer"
                   onClick={() => navigate(generateProductUrl(product.id, product.name))}
                 >
-                  <img src={primaryImage} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" />
+                  <img src={optimizeImage(primaryImage, 300)} loading="lazy" decoding="async" alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" />
                   {isOutOfStock && (
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
                       <span className="bg-red-500/20 text-red-400 px-2 py-1 rounded-lg font-black text-[7px] border border-red-500/30">AGOTADO</span>

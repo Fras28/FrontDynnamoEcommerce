@@ -6,6 +6,7 @@ import { notifications } from '@mantine/notifications';
 import { useNavigate } from 'react-router-dom';
 import { generateProductUrl } from '../../utils/urlUtils';
 import AuthRequiredModal from '../Auth/AuthRequiredModal';
+import { optimizeImage } from '@/utils/image';
 
 const CartDrawer = () => {
   const navigate = useNavigate();
@@ -153,7 +154,7 @@ const CartDrawer = () => {
                     >
                       {productImage ? (
                         <img
-                          src={productImage}
+                          src={optimizeImage(productImage, 96)} loading="lazy" decoding="async"
                           alt={item.name}
                           className="w-full h-full object-cover"
                         />
