@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ShoppingBag, ArrowRight, CheckCircle, Sparkles, Leaf, Heart, Brain, Shield, Zap } from 'lucide-react';
+import { siteUrl } from '@/config/store';
+import { ShoppingBag, CheckCircle, Sparkles, Leaf, Heart, Brain, Shield, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import bgFungi from "../../assets/bg-fungi.webp";
-import Logo from "../../assets/alquemystic.jpg"
 import Navbar from '../comon/Navbar';
 import { SEO } from '../SEO';
 
@@ -135,7 +135,7 @@ const LandingPage = () => {
     ><SEO 
     title="Hongos Adaptógenos Medicinales de Alta Calidad"
     description="Descubre el poder de los hongos adaptógenos. Reishi, Ashwagandha, Cordyceps, Melena de León. Envíos a todo Argentina. Bienestar natural respaldado por ciencia."
-    url="https://alquimystic.com.ar/"
+    url={siteUrl('/')}
   />
   
   <Navbar isLanding={true} />

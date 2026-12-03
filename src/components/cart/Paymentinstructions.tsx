@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { CheckCircle, Copy, MapPin, Clock, Phone, Mail, ArrowLeft, Download, Banknote, DollarSign } from 'lucide-react';
+import { CheckCircle, Copy, MapPin, Clock, Phone, Mail, ArrowLeft, Banknote, DollarSign } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { ordersApi } from '../../api/endpoints';
+import { STORE } from '@/config/store';
 
 const PaymentInstructions = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -79,25 +80,8 @@ const PaymentInstructions = () => {
   const finalTotal = toNumber(order.finalTotal || order.total);
   const discount = toNumber(order.discount);
 
-  // Datos de ejemplo - reemplazar con datos reales de tu negocio
-  const businessInfo = {
-    transfer: {
-      bankName: 'Banco Galicia',
-      accountType: 'Cuenta Corriente',
-      accountNumber: '1234567890123456789012',
-      cbu: '0070099720000001234567',
-      alias: 'ALQUIMYSTIC.TECH',
-      holder: 'Alquimystic S.A.',
-      cuit: '30-12345678-9',
-    },
-    cash: {
-      address: 'Av. Corrientes 1234, CABA, Buenos Aires',
-      hours: 'Lunes a Viernes: 10:00 - 19:00hs | Sábados: 10:00 - 14:00hs',
-      phone: '+54 11 1234-5678',
-      email: 'ventas@alquimystic.com',
-      reference: `Orden #${orderId}`,
-    }
-  };
+  // Datos de pago del comercio activo (src/config/store.ts)
+  const businessInfo = STORE.payment;
 
   return (
     <div className="min-h-screen p-4 sm:p-8">
@@ -136,8 +120,18 @@ const PaymentInstructions = () => {
           <span className="font-bold">Volver al catálogo</span>
         </button>
 
+        {/* Aviso si el comercio todavía no cargó sus datos de pago */}
+        {(isTransfer || isCash) && !businessInfo && (
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-6 text-center">
+            <p className="text-amber-300 font-bold mb-2">Tu orden #{orderId} fue registrada</p>
+            <p className="text-slate-300 text-sm">
+              En breve {STORE.name} se va a comunicar con vos para coordinar el pago.
+            </p>
+          </div>
+        )}
+
         {/* Instrucciones según método de pago */}
-        {isTransfer && (
+        {isTransfer && businessInfo && (
           <div className="space-y-6">
             {/* Título */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
@@ -251,7 +245,7 @@ const PaymentInstructions = () => {
           </div>
         )}
 
-        {isCash && (
+        {isCash && businessInfo && (
           <div className="space-y-6">
             {/* Título */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
@@ -388,6 +382,7 @@ const PaymentInstructions = () => {
         </div>
 
         {/* Botón de contacto */}
+        {businessInfo && (
         <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-6 text-center">
           <p className="text-slate-300 mb-4">
             ¿Tienes dudas sobre tu orden?
@@ -400,6 +395,7 @@ const PaymentInstructions = () => {
             Contactar Soporte
           </a>
         </div>
+        )}
       </div>
     </div>
   );

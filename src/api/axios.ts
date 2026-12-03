@@ -1,14 +1,11 @@
 import axios from 'axios';
 import { notifications } from '@mantine/notifications';
+import { STORE } from '@/config/store';
 
 const API_URL = (import.meta as any).env?.VITE_API_BASE || 'http://localhost:3000';
 
-// ============================================
-// CONFIGURACIÓN MULTI-TENANT
-// ============================================
-// Cambiar este valor para switchear entre comercios:
-// 'alquimystic' | 'grupo-gregori' | 'look-arround'
-const STORE_SLUG = 'alquimystic' as const;
+// Comercio activo: se define con VITE_STORE_SLUG (ver src/config/store.ts)
+const STORE_SLUG = STORE.slug;
 
 export const api = axios.create({
   baseURL: API_URL,

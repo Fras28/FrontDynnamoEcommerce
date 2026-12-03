@@ -198,7 +198,7 @@ const UserOrders = () => {
                       { status: 'COMPLETED', icon: Clock, label: 'Pagado' },
                       { status: 'SHIPPED', icon: Truck, label: 'Enviado' },
                       { status: 'DELIVERED', icon: CheckCircle2, label: 'Entregado' }
-                    ].map((step, idx) => {
+                    ].map((step) => {
                       const statusOrder = ['PENDING', 'COMPLETED', 'SHIPPED', 'DELIVERED'];
                       const currentIndex = statusOrder.indexOf(order.status);
                       const stepIndex = statusOrder.indexOf(step.status);

@@ -200,7 +200,7 @@ const AdminDashboardWrapper = () => {
 
 function App() {
   const { user } = useAuthStore();
-  const [globalResponse, setGlobalResponse] = useState<ApiResponse | null>(null);
+  const [globalResponse] = useState<ApiResponse | null>(null);
 
   return (
     <BrowserRouter>

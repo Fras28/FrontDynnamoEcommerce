@@ -15,7 +15,7 @@ const UserFavorites = () => {
   const { favorites, isLoading, toggleFavorite } = useFavorites();
   const { addToCart, cart } = useCartStore();
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authAction, setAuthAction] = useState('');
+  const [authAction] = useState('');
 
   // Si no está autenticado, mostrar mensaje
   if (!user) {

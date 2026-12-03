@@ -1,5 +1,6 @@
 //
 import { useState, useEffect } from 'react';
+import { STORE } from '@/config/store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingCart as CartIcon, LogOut, Shield, Menu, X, Store, LogIn, Sparkles } from 'lucide-react';
 import { Role } from '../../types';
@@ -24,7 +25,6 @@ const Navbar = ({ isLanding = false }: { isLanding?: boolean }) => {
   }, [isLanding]);
 
   const isAdminView = location.pathname.startsWith('/admin');
-  const isCatalogView = location.pathname.startsWith('/catalogo') || location.pathname.startsWith('/productos');
   const isAdminUser = user?.role === Role.ADMIN;
 
   const navContainerClasses = isLanding 
@@ -45,7 +45,7 @@ const Navbar = ({ isLanding = false }: { isLanding?: boolean }) => {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <img
               src={Logo}
-              alt="Alquimystic"
+              alt={STORE.name}
               onClick={() => navigate('/')}
               className="w-10 h-10 sm:w-12 md:w-16 md:h-16 object-contain flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
             />
@@ -54,7 +54,7 @@ const Navbar = ({ isLanding = false }: { isLanding?: boolean }) => {
                 onClick={() => navigate('/')}
                 className="text-sm sm:text-base md:text-lg font-black tracking-tighter text-white uppercase leading-none truncate cursor-pointer hover:text-indigo-400 transition-colors"
               >
-                Alquimystic 
+                {STORE.name}
               </h1>
               {!user && (
                 <p className="text-[8px] sm:text-[9px] font-bold text-indigo-400 uppercase tracking-widest mt-1">

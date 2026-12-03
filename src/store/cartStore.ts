@@ -2,13 +2,31 @@ import { CartItem, Product } from '@/types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+/**
+ * Clave única de un ítem del carrito: producto + variante.
+ * Dos variantes del mismo producto (ej. talle S y talle M) son ítems distintos.
+ */
+export const getCartItemKey = (item: Pick<CartItem, 'id' | 'selectedVariantId'>): string =>
+  `${item.id}-${item.selectedVariantId ?? 'base'}`;
+
+/** Stock disponible del ítem: el de la variante si tiene, si no el del producto. */
+export const getCartItemStock = (item: CartItem): number =>
+  item.selectedVariant ? item.selectedVariant.stock : item.stock;
+
+/** Texto descriptivo de la variante, ej. "Talle M · Negro". */
+export const getVariantLabel = (item: CartItem): string | null => {
+  const v = item.selectedVariant;
+  if (!v) return null;
+  const parts = [v.size?.name && `Talle ${v.size.name}`, v.color?.name].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+};
 
 interface CartState {
   cart: CartItem[];
   isOpen: boolean;
   addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
+  removeFromCart: (itemKey: string) => void;
+  updateQuantity: (itemKey: string, quantity: number) => void;
   clearCart: () => void;
   getTotal: () => number;
   getTotalItems: () => number;
@@ -23,12 +41,13 @@ export const useCartStore = create<CartState>()(
 
       addToCart: (product, quantity = 1) => {
         set((state) => {
-          const existingItem = state.cart.find((item) => item.id === product.id);
+          const key = getCartItemKey(product);
+          const existingItem = state.cart.find((item) => getCartItemKey(item) === key);
 
           if (existingItem) {
             return {
               cart: state.cart.map((item) =>
-                item.id === product.id
+                getCartItemKey(item) === key
                   ? { ...item, quantity: item.quantity + quantity }
                   : item
               ),
@@ -43,21 +62,21 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      removeFromCart: (productId) => {
+      removeFromCart: (itemKey) => {
         set((state) => ({
-          cart: state.cart.filter((item) => item.id !== productId),
+          cart: state.cart.filter((item) => getCartItemKey(item) !== itemKey),
         }));
       },
 
-      updateQuantity: (productId, quantity) => {
+      updateQuantity: (itemKey, quantity) => {
         if (quantity <= 0) {
-          get().removeFromCart(productId);
+          get().removeFromCart(itemKey);
           return;
         }
 
         set((state) => ({
           cart: state.cart.map((item) =>
-            item.id === productId ? { ...item, quantity } : item
+            getCartItemKey(item) === itemKey ? { ...item, quantity } : item
           ),
         }));
       },

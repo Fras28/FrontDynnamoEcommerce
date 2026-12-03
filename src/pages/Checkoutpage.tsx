@@ -19,7 +19,7 @@ import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import PaymentMethodSelector, { PaymentMethod } from '@/components/cart/Paymentmethodselector';
 import { useFavorites } from '@/hooks/useFavorites';
-import { useCartStore } from '@/store/cartStore';
+import { useCartStore, getCartItemKey, getCartItemStock, getVariantLabel } from '@/store/cartStore';
 import { ordersApi, paymentsApi } from '@/api/endpoints';
 import { generateProductUrl } from '@/utils/urlUtils';
 
@@ -43,7 +43,7 @@ const CheckoutPage = () => {
 
   // Verificar stock issues
   const getStockIssues = () => {
-    return cart.filter(item => item.quantity > item.stock);
+    return cart.filter(item => item.quantity > getCartItemStock(item));
   };
 
   const stockIssues = getStockIssues();
@@ -238,13 +238,16 @@ const CheckoutPage = () => {
                   const productImage = item.images && item.images.length > 0 
                     ? item.images[0].url 
                     : null;
-                  const isOutOfStock = item.stock === 0;
-                  const isOverStock = item.quantity > item.stock;
+                  const itemKey = getCartItemKey(item);
+              const itemStock = getCartItemStock(item);
+              const variantLabel = getVariantLabel(item);
+              const isOutOfStock = itemStock === 0;
+                  const isOverStock = item.quantity > itemStock;
                   const hasIssue = isOutOfStock || isOverStock;
 
                   return (
                     <div
-                      key={item.id}
+                      key={itemKey}
                       className={`bg-slate-950/50 rounded-2xl p-5 border-2 transition-all ${
                         hasIssue 
                           ? 'border-red-500/50 bg-red-500/5' 
@@ -277,6 +280,9 @@ const CheckoutPage = () => {
                             >
                               {item.name}
                             </h3>
+                            {variantLabel && (
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">{variantLabel}</p>
+                            )}
 
                             {/* Stock warnings */}
                             {isOutOfStock && (
@@ -288,7 +294,7 @@ const CheckoutPage = () => {
                             {isOverStock && !isOutOfStock && (
                               <div className="flex items-center gap-2 text-red-400 text-sm font-bold mb-2 bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20 w-fit">
                                 <AlertTriangle size={16} />
-                                Stock máximo: {item.stock} unidades
+                                Stock máximo: {itemStock} unidades
                               </div>
                             )}
                           </div>
@@ -297,7 +303,7 @@ const CheckoutPage = () => {
                             <div className="flex items-center gap-4">
                               {/* Botón eliminar */}
                               <button
-                                onClick={() => removeFromCart(item.id)}
+                                onClick={() => removeFromCart(itemKey)}
                                 className="p-2.5 hover:bg-red-500/10 text-red-400 rounded-xl transition-colors border border-transparent hover:border-red-500/20"
                               >
                                 <Trash2 size={18} />
@@ -306,7 +312,7 @@ const CheckoutPage = () => {
                               {/* Controles de cantidad */}
                               <div className="flex items-center gap-3 bg-slate-900 rounded-xl p-2">
                                 <button
-                                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                  onClick={() => updateQuantity(itemKey, item.quantity - 1)}
                                   className="p-2 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50"
                                   disabled={item.quantity <= 1}
                                 >
@@ -319,19 +325,19 @@ const CheckoutPage = () => {
                                 </span>
                                 <button
                                   onClick={() => {
-                                    if (item.quantity >= item.stock) {
+                                    if (item.quantity >= itemStock) {
                                       notifications.show({
                                         title: 'Stock insuficiente',
-                                        message: `Solo hay ${item.stock} unidades disponibles`,
+                                        message: `Solo hay ${itemStock} unidades disponibles`,
                                         color: 'orange',
                                         autoClose: 3000,
                                       });
                                       return;
                                     }
-                                    updateQuantity(item.id, item.quantity + 1);
+                                    updateQuantity(itemKey, item.quantity + 1);
                                   }}
                                   className="p-2 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50"
-                                  disabled={item.quantity >= item.stock || isOutOfStock}
+                                  disabled={item.quantity >= itemStock || isOutOfStock}
                                 >
                                   <Plus size={16} className="text-white" />
                                 </button>

@@ -61,16 +61,6 @@ const CategoryForm = ({ editingCategory, onCancel }: CategoryFormProps) => {
 
   const isLoading = createCategory.isPending || updateCategory.isPending;
 
-  // Ejemplos comunes de categorías
-  const presetCategories = [
-    { name: 'Electrónica', description: 'Dispositivos y gadgets tecnológicos' },
-    { name: 'Ropa', description: 'Indumentaria y textiles' },
-    { name: 'Deportes', description: 'Equipamiento deportivo y fitness' },
-    { name: 'Hogar', description: 'Decoración y muebles' },
-    { name: 'Libros', description: 'Literatura y material educativo' },
-    { name: 'Juguetes', description: 'Entretenimiento infantil' },
-  ];
-
   return (
     <div className="max-w-lg mx-auto px-4 sm:px-0">
       <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-5">
