@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { STORE, siteUrl } from '@/config/store';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -191,8 +192,8 @@ const ProductDetail = () => {
       {/* Top nav */}
       <SEO 
   title={`${product.name} - Hongo Adaptógeno`}
-  description={`${product.name}: ${product.description?.substring(0, 150)}. Compra hongos medicinales de calidad en Alquimystic.`}
-  url={`https://alquimystic.com.ar/productos/${slugWithId}`}
+  description={`${product.name}: ${product.description?.substring(0, 150)}. Comprá en ${STORE.name}.`}
+  url={siteUrl(`/productos/${slugWithId}`)}
   type="product"
   image={images[0]}
 />

@@ -1,6 +1,6 @@
 // src/components/admin/categorias/CloudinaryUploader.tsx
 import { useState, ChangeEvent, useRef } from 'react';
-import { Loader2, Image as ImageIcon, Camera, Upload, RotateCcw } from 'lucide-react';
+import { Loader2, Camera, Upload, RotateCcw } from 'lucide-react';
 
 interface CloudinaryUploaderProps {
   onImageUploaded: (imageUrl: string | null) => void;

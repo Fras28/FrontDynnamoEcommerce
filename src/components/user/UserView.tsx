@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { STORE } from '@/config/store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Store, ShoppingBag, Plus, Info, Tag, Filter, AlertCircle, CheckCircle, Image as ImageIcon, Heart } from 'lucide-react';
 import { useProducts } from '../../hooks/useProducts';
@@ -45,11 +46,7 @@ function useDebounce<T extends (...args: any[]) => void>(
 // ==========================================
 // 🏪 CONFIGURACIÓN DE LA TIENDA
 // ==========================================
-const STORE_CONFIG = {
-  slug: 'alquimystic',
-  name: 'Alquimystic',
-  description: 'Explora todo sobre los mejores hongos adaptógenos medicinales. Reishi, Ashwagandha, Cordyceps y más para tu bienestar natural.',
-} as const;
+const STORE_CONFIG = STORE;
 
 // ==========================================
 // 🎯 COMPONENTE PRINCIPAL
@@ -102,7 +99,7 @@ const UserView = () => {
       if (status === 403 && message?.includes('store')) {
         notifications.show({
           title: 'Error de configuración',
-          message: 'No se pudo identificar el comercio. Verifica el STORE_SLUG en axios.ts',
+          message: 'No se pudo identificar el comercio. Verifica VITE_STORE_SLUG (src/config/store.ts)',
           color: 'red',
         });
       }

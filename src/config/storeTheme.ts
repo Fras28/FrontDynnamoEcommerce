@@ -1,5 +1,6 @@
 
 // src/config/storeTheme.ts
+import { STORE } from './store';
 // ─────────────────────────────────────────────────────────────────────────────
 // UN SOLO LUGAR para definir los colores de cada store.
 // Cambiá aquí y se refleja en ProductDetail, RelatedProducts, ProductCard, etc.
@@ -108,14 +109,9 @@ export type StoreTheme = {
   };
   
   /**
-   * Retorna el tema del store activo.
-   * Lee VITE_STORE_SLUG del .env de cada deploy.
-   *
-   * .env  →  VITE_STORE_SLUG=lookarround | gregories | alquemystic
+   * Retorna el tema del comercio activo (definido en src/config/store.ts
+   * a partir de VITE_STORE_SLUG).
    */
-  export const getTheme = (): StoreTheme => {
-    const slug = (import.meta.env.VITE_STORE_SLUG as string) || 'lookarround';
-    return themes[slug] ?? themes['lookarround'];
-  };
+  export const getTheme = (): StoreTheme => themes[STORE.themeKey] ?? themes['alquemystic'];
   
   export default themes;

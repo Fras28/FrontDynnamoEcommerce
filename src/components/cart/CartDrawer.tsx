@@ -1,6 +1,6 @@
 import { X, Minus, Plus, Trash2, ShoppingBag, ShoppingCart, AlertTriangle, ImageOff } from 'lucide-react';
 import { useState } from 'react';
-import { useCartStore } from '../../store/cartStore';
+import { useCartStore, getCartItemKey, getCartItemStock, getVariantLabel } from '../../store/cartStore';
 import { useAuthStore } from '../../store/authStore';
 import { notifications } from '@mantine/notifications';
 import { useNavigate } from 'react-router-dom';
@@ -25,7 +25,7 @@ const CartDrawer = () => {
 
   // ✅ Verificar problemas de stock
   const getStockIssues = () => {
-    return cart.filter(item => item.quantity > item.stock);
+    return cart.filter(item => item.quantity > getCartItemStock(item));
   };
 
   const stockIssues = getStockIssues();
@@ -126,13 +126,16 @@ const CartDrawer = () => {
               const productImage = item.images && item.images.length > 0 
                 ? item.images[0].url 
                 : null;
-              const isOutOfStock = item.stock === 0;
-              const isOverStock = item.quantity > item.stock;
+              const itemKey = getCartItemKey(item);
+              const itemStock = getCartItemStock(item);
+              const variantLabel = getVariantLabel(item);
+              const isOutOfStock = itemStock === 0;
+              const isOverStock = item.quantity > itemStock;
               const hasIssue = isOutOfStock || isOverStock;
 
               return (
                 <div
-                  key={item.id}
+                  key={itemKey}
                   className={`bg-slate-800/50 rounded-2xl p-4 border-2 transition-all ${
                     hasIssue 
                       ? 'border-red-500/50 bg-red-500/5' 
@@ -170,6 +173,9 @@ const CartDrawer = () => {
                       >
                         {item.name}
                       </h3>
+                      {variantLabel && (
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">{variantLabel}</p>
+                      )}
                       
                       <p className="text-indigo-400 font-black text-lg mb-2">
                         ${Number(item.price).toLocaleString()}
@@ -185,7 +191,7 @@ const CartDrawer = () => {
                       {isOverStock && !isOutOfStock && (
                         <div className="flex items-center gap-1 text-red-400 text-xs font-bold mb-2">
                           <AlertTriangle size={12} />
-                          Stock máximo: {item.stock}
+                          Stock máximo: {itemStock}
                         </div>
                       )}
 
@@ -193,7 +199,7 @@ const CartDrawer = () => {
                       <div className="flex items-center justify-between mt-2">
                         <div className="flex items-center gap-2 bg-slate-900 rounded-lg p-1">
                           <button
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            onClick={() => updateQuantity(itemKey, item.quantity - 1)}
                             className="p-1.5 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50"
                             disabled={item.quantity <= 1}
                           >
@@ -206,26 +212,26 @@ const CartDrawer = () => {
                           </span>
                           <button
                             onClick={() => {
-                              if (item.quantity >= item.stock) {
+                              if (item.quantity >= itemStock) {
                                 notifications.show({
                                   title: 'Stock insuficiente',
-                                  message: `Solo hay ${item.stock} unidades disponibles`,
+                                  message: `Solo hay ${itemStock} unidades disponibles`,
                                   color: 'orange',
                                   autoClose: 3000,
                                 });
                                 return;
                               }
-                              updateQuantity(item.id, item.quantity + 1);
+                              updateQuantity(itemKey, item.quantity + 1);
                             }}
                             className="p-1.5 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50"
-                            disabled={item.quantity >= item.stock || isOutOfStock}
+                            disabled={item.quantity >= itemStock || isOutOfStock}
                           >
                             <Plus size={14} className="text-white" />
                           </button>
                         </div>
 
                         <button
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeFromCart(itemKey)}
                           className="p-2 hover:bg-red-500/10 text-red-400 rounded-lg transition-colors"
                         >
                           <Trash2 size={16} />

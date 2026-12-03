@@ -1,5 +1,6 @@
 // src/components/SEO.tsx
 import { Helmet } from 'react-helmet-async';
+import { STORE } from '@/config/store';
 
 interface SEOProps {
   title: string;
@@ -14,12 +15,12 @@ export const SEO = ({
   title, 
   description, 
   image = '/assets/og-image.jpg',
-  url = 'https://alquimystic.com.ar',
+  url = STORE.siteUrl,
   type = 'website',
-  keywords = 'hongos adaptógenos, hongos medicinales, reishi, ashwagandha, cordyceps, melena de león, bienestar natural, suplementos naturales argentina'
+  keywords = STORE.keywords
 }: SEOProps) => (
   <Helmet>
-    <title>{`${title} | Alquimystic - Hongos Adaptógenos`}</title>
+    <title>{`${title} | ${STORE.tagline}`}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
     
@@ -30,7 +31,7 @@ export const SEO = ({
     <meta property="og:url" content={url} />
     <meta property="og:type" content={type} />
     <meta property="og:locale" content="es_AR" />
-    <meta property="og:site_name" content="Alquimystic" />
+    <meta property="og:site_name" content={STORE.name} />
     
     {/* Twitter */}
     <meta name="twitter:card" content="summary_large_image" />
