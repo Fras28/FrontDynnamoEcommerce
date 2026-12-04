@@ -1,0 +1,12 @@
+// Cloudflare Workers con assets estáticos (sin código de servidor).
+// Build: `npm run build` → sube la carpeta dist/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dynamo-front",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // SPA: cualquier ruta que no sea un archivo devuelve index.html (React Router)
+    "not_found_handling": "single-page-application"
+  }
+}
