@@ -1,30 +1,38 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 
-import AuthForm from './components/Auth/AuthForm';
 import LandingPage from './components/landing/Landingpage';
 import { Role } from './types';
 import { useAuthStore } from './store/authStore';
-import UserView from './components/user/UserView';
 import CartDrawer from './components/cart/CartDrawer';
-import PaymentSuccess from './components/cart/PaymentSuccess';
 
 import bgFungi from "./assets/bg-fungi.webp"
 import VersionBadge from './components/comon/VersionBadge';
 import { VERSION_INFO } from '@/utils/version';
-import ProductDetail from './components/product/Productdetail';
-import EmailConfirmation from './components/Auth/EmailConfirmation';
 
 // ✨ AMBOS DASHBOARDS - Puedes alternar entre ellos
-import DemoDashboard from './components/admin/demo/Demodashboard';
-import AdminDashboard from './components/admin/AdminDashboard';
 
 import { extractProductId } from './utils/urlUtils';
 import Navbar from './components/comon/Navbar';
-import PaymentInstructions from './components/cart/Paymentinstructions';
-import CheckoutPage from './pages/Checkoutpage';
-import OrderDetail from './orders/OrderDetail';
-import MyOrders from './orders/MyOrders';
+
+// ── Code splitting por ruta: cada vista se descarga recién cuando se visita ──
+const AuthForm = lazy(() => import('./components/Auth/AuthForm'));
+const UserView = lazy(() => import('./components/user/UserView'));
+const PaymentSuccess = lazy(() => import('./components/cart/PaymentSuccess'));
+const ProductDetail = lazy(() => import('./components/product/Productdetail'));
+const EmailConfirmation = lazy(() => import('./components/Auth/EmailConfirmation'));
+const DemoDashboard = lazy(() => import('./components/admin/demo/Demodashboard'));
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
+const PaymentInstructions = lazy(() => import('./components/cart/Paymentinstructions'));
+const CheckoutPage = lazy(() => import('./pages/Checkoutpage'));
+const OrderDetail = lazy(() => import('./orders/OrderDetail'));
+const MyOrders = lazy(() => import('./orders/MyOrders'));
+
+const RouteFallback = () => (
+  <div className="min-h-[50vh] flex items-center justify-center" role="status" aria-label="Cargando">
+    <div className="w-10 h-10 rounded-full border-4 border-slate-700 border-t-indigo-500 animate-spin" />
+  </div>
+);
 
 // Esto se verá cada vez que recargues la página en la consola
 console.log(
@@ -46,23 +54,16 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
   return (
-    <div
-      className="min-h-screen text-slate-200 p-3 sm:p-4 md:p-8 font-sans selection:bg-indigo-500/30 bg-cover bg-no-repeat relative overflow-x-hidden"
-      style={{
-        backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 0.6)), url(${bgFungi})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
-      }}
-    >
-      {/* Overlay adicional para asegurar cobertura completa */}
-      <div 
-        className="fixed inset-0 -z-10"
+    <div className="min-h-screen text-slate-200 p-3 sm:p-4 md:p-8 font-sans selection:bg-indigo-500/30 relative overflow-x-hidden isolate">
+      {/* Fondo en una capa fija propia: se pinta una sola vez y no se repinta al hacer scroll
+          (background-attachment: fixed obliga a repintar en cada frame, sobre todo en mobile) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none"
         style={{
           backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 0.6)), url(${bgFungi})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
         }}
       />
       
@@ -204,6 +205,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
         {/* ✅ Ruta Principal - Siempre muestra la Landing Page */}
         <Route
@@ -392,6 +394,7 @@ function App() {
           }
         />
       </Routes>
+      </Suspense>
 
       {/* ✅ CartDrawer disponible para todos (mostrará modal si no está autenticado) */}
       <CartDrawer />

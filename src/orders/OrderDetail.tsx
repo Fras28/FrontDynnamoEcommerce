@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Loader2, Package, ArrowLeft, CreditCard, User, MapPin, Phone, Mail, CheckCircle2, Clock, Truck, XCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOrder } from '@/hooks/useOrders';
+import { optimizeImage } from '@/utils/image';
 
 const OrderDetail = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -248,7 +249,7 @@ const OrderDetail = () => {
               {/* Imagen del producto */}
               {item.product?.images && item.product.images.length > 0 ? (
                 <img
-                  src={item.product.images[0].url}
+                  src={optimizeImage(item.product.images[0].url, 64)} loading="lazy" decoding="async"
                   alt={item.product.name}
                   className="w-16 h-16 object-cover rounded-lg border border-slate-700"
                 />

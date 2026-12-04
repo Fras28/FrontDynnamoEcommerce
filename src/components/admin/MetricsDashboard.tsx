@@ -19,6 +19,7 @@ import {
   useSalesByCategory,
 } from '../../hooks/useMetrics';
 import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { optimizeImage } from '@/utils/image';
 
 const MetricsDashboard = () => {
   const [salesPeriod, setSalesPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('monthly');
@@ -292,7 +293,7 @@ const MetricsDashboard = () => {
                   </div>
                   {product.imageUrl && (
                     <img
-                      src={product.imageUrl}
+                      src={optimizeImage(product.imageUrl, 48)} loading="lazy" decoding="async"
                       alt={product.productName}
                       className="w-12 h-12 rounded-xl object-cover bg-slate-700"
                     />

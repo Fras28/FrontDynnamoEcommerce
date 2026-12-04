@@ -127,12 +127,16 @@ const LandingPage = () => {
   ];
 
   return (
-    <div 
-      className="min-h-screen text-white font-sans bg-cover bg-center bg-fixed"
-      style={{ 
-        backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.85)), url(${bgFungi})`
-      }}
-    ><SEO 
+    <div className="min-h-screen text-white font-sans relative isolate">
+      {/* Fondo fijo en capa propia (sin background-attachment: fixed, que repinta en cada scroll) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none bg-cover bg-center"
+        style={{
+          backgroundImage: `linear-gradient(rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.85)), url(${bgFungi})`,
+        }}
+      />
+      <SEO 
     title="Hongos Adaptógenos Medicinales de Alta Calidad"
     description="Descubre el poder de los hongos adaptógenos. Reishi, Ashwagandha, Cordyceps, Melena de León. Envíos a todo Argentina. Bienestar natural respaldado por ciencia."
     url={siteUrl('/')}

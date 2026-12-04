@@ -22,6 +22,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { useCartStore, getCartItemKey, getCartItemStock, getVariantLabel } from '@/store/cartStore';
 import { ordersApi, paymentsApi } from '@/api/endpoints';
 import { generateProductUrl } from '@/utils/urlUtils';
+import { optimizeImage } from '@/utils/image';
 
 
 const CheckoutPage = () => {
@@ -262,7 +263,7 @@ const CheckoutPage = () => {
                         >
                           {productImage ? (
                             <img
-                              src={productImage}
+                              src={optimizeImage(productImage, 128)} loading="lazy" decoding="async"
                               alt={item.name}
                               className="w-full h-full object-cover"
                             />
@@ -398,7 +399,7 @@ const CheckoutPage = () => {
                         >
                           {productImage ? (
                             <img
-                              src={productImage}
+                              src={optimizeImage(productImage, 128)} loading="lazy" decoding="async"
                               alt={product.name}
                               className="w-full h-full object-cover"
                             />

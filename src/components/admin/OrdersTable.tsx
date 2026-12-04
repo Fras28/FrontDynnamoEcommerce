@@ -13,6 +13,7 @@ import {
   X,
   Package
 } from 'lucide-react';
+import { optimizeImage } from '@/utils/image';
 
 interface OrdersTableProps {
   orders: any[];
@@ -339,7 +340,7 @@ const OrdersTable = ({ orders, onUpdateStatus }: OrdersTableProps) => {
                   {order.items?.map((item: any) => (
                     <div key={item.id} className="flex items-center gap-3 bg-slate-950/40 border border-slate-800/50 p-2 rounded-xl">
                       <img 
-                        src={item.product?.images?.[0]?.url || item.product?.imageUrl || 'https://placehold.co/100x100/1e293b/4f46e5?text=Sin+Imagen'} 
+                        src={optimizeImage(item.product?.images?.[0]?.url || item.product?.imageUrl, 32) || 'https://placehold.co/100x100/1e293b/4f46e5?text=Sin+Imagen'} loading="lazy" decoding="async" 
                         className="w-8 h-8 rounded-lg object-cover border border-slate-700" 
                         alt={item.product?.name || 'Producto'} 
                       />

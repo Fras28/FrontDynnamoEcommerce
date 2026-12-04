@@ -13,6 +13,8 @@ export default defineConfig({
       injectRegister: 'auto',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // El panel admin (gráficos) no se precachea: evita bajar ~550 kB a cada visitante
+        globIgnores: ['**/PieChart-*.js', '**/AdminDashboard-*.js', '**/Demodashboard-*.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
       manifest: {

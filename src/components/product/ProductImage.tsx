@@ -1,10 +1,12 @@
 import { useState, ImgHTMLAttributes } from 'react';
 import { ImageOff } from 'lucide-react';
+import { optimizeImage } from '@/utils/image';
 
 interface ProductImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'> {
   src: string;
   alt: string;
   priority?: boolean; // Si es true, no hace lazy loading (para imágenes críticas)
+  width?: number; // Ancho de render aprox. en px (Cloudinary sirve WebP/AVIF a ese tamaño)
   aspectRatio?: 'square' | 'video' | 'auto'; // Aspect ratio del contenedor
   showPlaceholder?: boolean; // Mostrar placeholder mientras carga
   onImageLoad?: () => void;
@@ -23,6 +25,7 @@ const ProductImage = ({
   src,
   alt,
   priority = false,
+  width = 400,
   aspectRatio = 'square',
   showPlaceholder = true,
   className = '',
@@ -31,7 +34,7 @@ const ProductImage = ({
   ...props
 }: ProductImageProps) => {
   const [imageState, setImageState] = useState<'loading' | 'loaded' | 'error'>('loading');
-  const [imageSrc] = useState(src);
+  const [imageSrc] = useState(() => optimizeImage(src, width));
 
   const handleLoad = () => {
     setImageState('loaded');

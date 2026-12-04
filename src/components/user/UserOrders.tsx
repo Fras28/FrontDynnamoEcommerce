@@ -13,6 +13,7 @@ import {
   Percent,
   Eye
 } from 'lucide-react';
+import { optimizeImage } from '@/utils/image';
 
 const UserOrders = () => {
   const navigate = useNavigate();
@@ -276,7 +277,7 @@ const UserOrders = () => {
                       return (
                         <div key={item.id} className="flex items-center gap-4 bg-slate-950/50 border border-slate-800 p-3 rounded-xl hover:border-slate-700 transition-all">
                           <img 
-                            src={productImage} 
+                            src={optimizeImage(productImage, 56)} loading="lazy" decoding="async" 
                             alt={item.product?.name || 'Producto'} 
                             className="w-14 h-14 rounded-lg object-cover bg-slate-800 border border-slate-700 flex-shrink-0" 
                             onError={(e) => {
