@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import bgFungi from "../../assets/bg-fungi.webp";
 import Navbar from '../comon/Navbar';
 import { SEO } from '../SEO';
+import FeaturedProducts from './FeaturedProducts';
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -137,8 +138,8 @@ const LandingPage = () => {
         }}
       />
       <SEO 
-    title="Hongos Adaptógenos Medicinales de Alta Calidad"
-    description="Descubre el poder de los hongos adaptógenos. Reishi, Ashwagandha, Cordyceps, Melena de León. Envíos a todo Argentina. Bienestar natural respaldado por ciencia."
+    title="Fermentos y Hongos Adaptógenos"
+    description="Extractos de hongos adaptógenos (Reishi, Melena de León, Cordyceps, Ashwagandha), kéfir, kombucha, kimchi, chucrut, miso y salsas fermentadas. Envíos a todo Argentina."
     url={siteUrl('/')}
   />
   
@@ -156,7 +157,7 @@ const LandingPage = () => {
             </div>
             
             <h1 className="text-5xl md:text-7xl font-black uppercase italic tracking-tighter leading-none">
-              Descubre el Poder de los
+              Fermentos y
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
                 Hongos Adaptógenos
@@ -164,8 +165,8 @@ const LandingPage = () => {
             </h1>
 
             <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-              Potencia tu salud física y mental con los secretos ancestrales de la naturaleza. 
-              Hongos medicinales cultivados con la más alta calidad.
+              Extractos de hongos medicinales, kéfir, kombucha, kimchi, chucrut, miso y salsas fermentadas.
+              Alimentos vivos para tu bienestar físico y mental.
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center pt-4">
@@ -185,6 +186,9 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Vidriera: algunos productos de cada categoría */}
+      <FeaturedProducts />
 
       {/* Benefits Grid */}
       <section id="benefits" className="py-20 px-4">
