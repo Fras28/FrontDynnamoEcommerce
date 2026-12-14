@@ -10,9 +10,21 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // Se registra en src/main.tsx (registerSW), que recarga la página al llegar una versión nueva
+      injectRegister: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // El HTML no se precachea: siempre se pide a la red primero (ver runtimeCaching),
+        // así cada visita carga la última versión publicada. JS/CSS/imágenes sí se guardan.
+        globPatterns: ['**/*.{js,css,ico,png,svg}'],
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'pages', networkTimeoutSeconds: 4 },
+          },
+        ],
+        cleanupOutdatedCaches: true,
         // El panel admin (gráficos) no se precachea: evita bajar ~550 kB a cada visitante
         globIgnores: ['**/PieChart-*.js', '**/AdminDashboard-*.js', '**/Demodashboard-*.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
