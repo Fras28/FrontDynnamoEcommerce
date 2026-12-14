@@ -25,6 +25,10 @@ export default defineConfig({
           },
         ],
         cleanupOutdatedCaches: true,
+        // Activar la versión nueva sin esperar a que se cierren las pestañas abiertas
+        // (con injectRegister: false el plugin no lo activa solo)
+        skipWaiting: true,
+        clientsClaim: true,
         // El panel admin (gráficos) no se precachea: evita bajar ~550 kB a cada visitante
         globIgnores: ['**/PieChart-*.js', '**/AdminDashboard-*.js', '**/Demodashboard-*.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
