@@ -6,7 +6,7 @@ import { ShoppingCart as CartIcon, LogOut, Shield, Menu, X, Store, LogIn, Sparkl
 import { Role } from '../../types';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
-import Logo from "../../assets/alquemystic.jpg";
+import Logo from "../../assets/alquimystic-logo.png";
 
 const Navbar = ({ isLanding = false }: { isLanding?: boolean }) => {
   const navigate = useNavigate();

@@ -7,10 +7,88 @@ import Navbar from '../comon/Navbar';
 import { SEO } from '../SEO';
 import FeaturedProducts from './FeaturedProducts';
 
+type ShowcaseItem = { name: string; benefits: string[]; color: string; icon: string };
+
+/** Lista de productos a la izquierda y detalle de beneficios del elegido a la derecha */
+const Showcase = ({ id, title, accent, subtitle, items, className = '' }: {
+  id: string;
+  title: string;
+  accent: string;
+  subtitle: string;
+  items: ShowcaseItem[];
+  className?: string;
+}) => {
+  const navigate = useNavigate();
+  const [active, setActive] = useState(0);
+  const current = items[active];
+
+  return (
+    <section id={id} className={`py-20 px-4 ${className}`}>
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-black uppercase italic mb-4">
+            {title} <span className="text-indigo-400">{accent}</span>
+          </h2>
+          <p className="text-slate-400 text-lg">{subtitle}</p>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+          {/* Lista */}
+          <div className="space-y-3">
+            {items.map((item, i) => (
+              <button
+                key={item.name}
+                onClick={() => setActive(i)}
+                className={`w-full text-left p-6 rounded-2xl transition-all ${
+                  active === i
+                    ? 'bg-gradient-to-r ' + item.color + ' shadow-2xl scale-105'
+                    : 'bg-slate-900/50 border border-slate-800 hover:border-slate-600'
+                }`}
+              >
+                <div className="flex items-center gap-4">
+                  <span className="text-4xl">{item.icon}</span>
+                  <div>
+                    <h3 className="text-2xl font-black uppercase">{item.name}</h3>
+                    <p className="text-xs opacity-80 font-bold uppercase tracking-wider">
+                      {item.benefits.length} beneficios
+                    </p>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Detalle del elegido */}
+          <div className="sticky top-24 bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl">
+            <div className="flex items-center gap-4 mb-6">
+              <span className="text-6xl">{current.icon}</span>
+              <h3 className="text-3xl font-black uppercase">{current.name}</h3>
+            </div>
+
+            <div className="space-y-3">
+              {current.benefits.map((benefit) => (
+                <div key={benefit} className="flex items-start gap-3 group">
+                  <CheckCircle className="text-indigo-400 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" size={20} />
+                  <p className="text-slate-300">{benefit}</p>
+                </div>
+              ))}
+            </div>
+
+            <button
+              onClick={() => navigate('/catalogo')}
+              className="w-full mt-8 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 py-4 rounded-2xl font-black uppercase tracking-wider transition-all active:scale-95"
+            >
+              Ver en Catálogo
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const LandingPage = () => {
   const navigate = useNavigate();
-  const [activeProduct, setActiveProduct] = useState(0);
-  const [activeGroup, setActiveGroup] = useState<'fermentos' | 'adaptogenos'>('fermentos');
 
   const fermentos = [
     {
@@ -197,12 +275,6 @@ const LandingPage = () => {
     }
   ];
 
-  const products = activeGroup === 'fermentos' ? fermentos : adaptogenos;
-  const selectGroup = (group: 'fermentos' | 'adaptogenos') => {
-    setActiveGroup(group);
-    setActiveProduct(0);
-  };
-
   return (
     <div className="min-h-screen text-white font-sans relative isolate">
       {/* Fondo fijo en capa propia (sin background-attachment: fixed, que repinta en cada scroll) */}
@@ -325,91 +397,24 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Products Showcase */}
-      <section className="py-20 px-4 bg-slate-900/30">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-black uppercase italic mb-4">
-              Fermentos y <span className="text-indigo-400">Adaptógenos</span>
-            </h2>
-            <p className="text-slate-400 text-lg">
-              Cada uno con propiedades únicas para tu bienestar
-            </p>
-          </div>
+      {/* Nuestros Fermentos */}
+      <Showcase
+        id="fermentos"
+        title="Nuestros"
+        accent="Fermentos"
+        subtitle="Alimentos vivos, fermentados de forma natural"
+        items={fermentos}
+        className="bg-slate-900/30"
+      />
 
-          <div role="tablist" aria-label="Tipo de producto" className="flex justify-center gap-2 mb-10">
-            {([
-              ['fermentos', 'Fermentos'],
-              ['adaptogenos', 'Adaptógenos'],
-            ] as const).map(([group, label]) => (
-              <button
-                key={group}
-                role="tab"
-                aria-selected={activeGroup === group}
-                onClick={() => selectGroup(group)}
-                className={`px-6 py-3 rounded-full text-sm font-black uppercase tracking-wider transition-all ${
-                  activeGroup === group
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 shadow-lg shadow-indigo-600/30'
-                    : 'bg-slate-900/60 border border-slate-700 text-slate-300 hover:border-indigo-500/50'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-8 items-start">
-            {/* Product List */}
-            <div className="space-y-3">
-              {products.map((product, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveProduct(i)}
-                  className={`w-full text-left p-6 rounded-2xl transition-all ${
-                    activeProduct === i
-                      ? 'bg-gradient-to-r ' + product.color + ' shadow-2xl scale-105'
-                      : 'bg-slate-900/50 border border-slate-800 hover:border-slate-600'
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="text-4xl">{product.icon}</span>
-                    <div>
-                      <h3 className="text-2xl font-black uppercase">{product.name}</h3>
-                      <p className="text-xs opacity-80 font-bold uppercase tracking-wider">
-                        {product.benefits.length} beneficios
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* Active Product Details */}
-            <div className="sticky top-24 bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl">
-              <div className="flex items-center gap-4 mb-6">
-                <span className="text-6xl">{products[activeProduct].icon}</span>
-                <h3 className="text-3xl font-black uppercase">{products[activeProduct].name}</h3>
-              </div>
-              
-              <div className="space-y-3">
-                {products[activeProduct].benefits.map((benefit, i) => (
-                  <div key={i} className="flex items-start gap-3 group">
-                    <CheckCircle className="text-indigo-400 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" size={20} />
-                    <p className="text-slate-300">{benefit}</p>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                onClick={() => navigate('/catalogo')}
-                className="w-full mt-8 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 py-4 rounded-2xl font-black uppercase tracking-wider transition-all active:scale-95"
-              >
-                Ver en Catálogo
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Nuestros Adaptógenos */}
+      <Showcase
+        id="adaptogenos"
+        title="Nuestros"
+        accent="Adaptógenos"
+        subtitle="Extractos de hongos y plantas, cada uno con propiedades únicas para tu bienestar"
+        items={adaptogenos}
+      />
 
       {/* Why Choose Us */}
       <section className="py-20 px-4">
