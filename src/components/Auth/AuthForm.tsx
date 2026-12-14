@@ -220,7 +220,7 @@ const AuthForm: React.FC = () => {
       <div className="w-full max-w-md space-y-8 bg-slate-900/50 p-8 rounded-[2.5rem] border border-slate-800 backdrop-blur-xl shadow-2xl">
         <div className="text-center space-y-2">
           <NavLink to="/">
-            <img src={Logo} alt="logo" className='m-auto w-36 md:w-40' />
+            <img src={Logo} alt="logo" className='m-auto w-36 h-36 md:w-40 md:h-40 rounded-full object-cover' />
           </NavLink>
           <h2 className="text-3xl font-black text-white uppercase tracking-tighter italic">
             {view === 'login' ? 'Bienvenido' : 'Crear Cuenta'}

@@ -47,7 +47,7 @@ const Navbar = ({ isLanding = false }: { isLanding?: boolean }) => {
               src={Logo}
               alt={STORE.name}
               onClick={() => navigate('/')}
-              className="w-10 h-10 sm:w-12 md:w-16 md:h-16 object-contain flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+              className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 rounded-full object-cover flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
             />
             <div className="min-w-0 flex-1">
               <h1 

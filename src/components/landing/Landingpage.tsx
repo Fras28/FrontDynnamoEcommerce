@@ -10,8 +10,78 @@ import FeaturedProducts from './FeaturedProducts';
 const LandingPage = () => {
   const navigate = useNavigate();
   const [activeProduct, setActiveProduct] = useState(0);
+  const [activeGroup, setActiveGroup] = useState<'fermentos' | 'adaptogenos'>('fermentos');
 
-  const products = [
+  const fermentos = [
+    {
+      name: "KÉFIR",
+      benefits: [
+        "Bebida fermentada con probióticos vivos",
+        "Favorece la digestión",
+        "Fortalece la microbiota intestinal",
+        "Sabores: mango y maracuyá, ananá e hibiscus, frutos rojos"
+      ],
+      color: "from-amber-500 to-orange-500",
+      icon: "🥛"
+    },
+    {
+      name: "KOMBUCHA",
+      benefits: [
+        "Té fermentado con probióticos",
+        "Aporta antioxidantes del té",
+        "Favorece la digestión",
+        "Alternativa natural a las gaseosas"
+      ],
+      color: "from-rose-500 to-pink-500",
+      icon: "🍵"
+    },
+    {
+      name: "KIMCHI",
+      benefits: [
+        "Fermento vivo rico en probióticos",
+        "Favorece la salud intestinal",
+        "Aporta fibra y vitaminas de las verduras",
+        "Picante o sin picante"
+      ],
+      color: "from-red-500 to-orange-500",
+      icon: "🌶️"
+    },
+    {
+      name: "CHUCRUT",
+      benefits: [
+        "Fermento vivo rico en probióticos",
+        "Aporta fibra y vitamina C",
+        "Favorece la digestión",
+        "Blanco, morado y amarillo"
+      ],
+      color: "from-lime-500 to-green-500",
+      icon: "🥬"
+    },
+    {
+      name: "MISO",
+      benefits: [
+        "Fermentación lenta y natural",
+        "Aporta probióticos y proteínas",
+        "Sabor umami para caldos y aderezos",
+        "De garbanzos, de hongos o de soja y trigo"
+      ],
+      color: "from-yellow-500 to-amber-500",
+      icon: "🫘"
+    },
+    {
+      name: "SALSAS FERMENTADAS",
+      benefits: [
+        "Sriracha, shōyu y salsa fungi",
+        "Elaboradas por fermentación natural",
+        "Sabor intenso y umami",
+        "Para cocinar y condimentar"
+      ],
+      color: "from-orange-500 to-red-500",
+      icon: "🍶"
+    }
+  ];
+
+  const adaptogenos = [
     {
       name: "TREMELLA",
       benefits: [
@@ -127,6 +197,12 @@ const LandingPage = () => {
     }
   ];
 
+  const products = activeGroup === 'fermentos' ? fermentos : adaptogenos;
+  const selectGroup = (group: 'fermentos' | 'adaptogenos') => {
+    setActiveGroup(group);
+    setActiveProduct(0);
+  };
+
   return (
     <div className="min-h-screen text-white font-sans relative isolate">
       {/* Fondo fijo en capa propia (sin background-attachment: fixed, que repinta en cada scroll) */}
@@ -160,13 +236,12 @@ const LandingPage = () => {
               Fermentos y
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
-                Hongos Adaptógenos
+                Fungis
               </span>
             </h1>
 
             <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-              Extractos de hongos medicinales, kéfir, kombucha, kimchi, chucrut, miso y salsas fermentadas.
-              Alimentos vivos para tu bienestar físico y mental.
+              Elaboramos productos fermentados y extractos adaptógenos desde 2020.
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center pt-4">
@@ -202,12 +277,22 @@ const LandingPage = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
+                icon: <Leaf size={32} />,
+                title: "Salud Intestinal",
+                description: "Los fermentos aportan probióticos vivos que nutren la microbiota y favorecen la digestión"
+              },
+              {
                 icon: <Brain size={32} />,
-                title: "Neuroprotección",
-                description: "Mejora la función cognitiva y protege el sistema nervioso"
+                title: "Sistema Nervioso",
+                description: "Intestino y cerebro están conectados: una microbiota sana y los adaptógenos cuidan el ánimo, la memoria y el descanso"
+              },
+              {
+                icon: <Sparkles size={32} />,
+                title: "Manejo del Estrés",
+                description: "Los adaptógenos ayudan al cuerpo a adaptarse al estrés físico y mental"
               },
               {
                 icon: <Shield size={32} />,
@@ -245,11 +330,32 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-black uppercase italic mb-4">
-              Nuestros <span className="text-indigo-400">Hongos</span>
+              Fermentos y <span className="text-indigo-400">Adaptógenos</span>
             </h2>
             <p className="text-slate-400 text-lg">
               Cada uno con propiedades únicas para tu bienestar
             </p>
+          </div>
+
+          <div role="tablist" aria-label="Tipo de producto" className="flex justify-center gap-2 mb-10">
+            {([
+              ['fermentos', 'Fermentos'],
+              ['adaptogenos', 'Adaptógenos'],
+            ] as const).map(([group, label]) => (
+              <button
+                key={group}
+                role="tab"
+                aria-selected={activeGroup === group}
+                onClick={() => selectGroup(group)}
+                className={`px-6 py-3 rounded-full text-sm font-black uppercase tracking-wider transition-all ${
+                  activeGroup === group
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 shadow-lg shadow-indigo-600/30'
+                    : 'bg-slate-900/60 border border-slate-700 text-slate-300 hover:border-indigo-500/50'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8 items-start">
